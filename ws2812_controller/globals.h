@@ -53,6 +53,10 @@ extern bool langDirty;
 // Последний октет статичного IP (по умолчанию 125, меняется с сайта)
 extern uint8_t staticIpLastOctet;
 
+// Index of last successfully connected WiFi network
+// Индекс последней успешно подключённой WiFi сети
+extern uint8_t lastWifiIndex;
+
 // Palettes
 // Палитры
 extern CRGBPalette16 currentPalette;

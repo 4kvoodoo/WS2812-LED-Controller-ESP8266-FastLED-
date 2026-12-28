@@ -20,5 +20,10 @@ bool storageUpdateWifi(const String& ssid, const String& password);
 bool storageRemoveWifi(uint8_t i);
 void storageClearWifi();
 
+// Last connected WiFi index
+// Индекс последней подключённой WiFi сети
+uint8_t storageGetLastWifi();
+void storageSetLastWifi(uint8_t i);
+
 void storageScheduleSave();
 void storageTick();

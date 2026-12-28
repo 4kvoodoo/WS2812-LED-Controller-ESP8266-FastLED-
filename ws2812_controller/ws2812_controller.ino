@@ -55,30 +55,82 @@ bool tryStaticIp() {
   return false;
 }
 
-// Try to connect to any saved WiFi network
-// Попытаться подключиться к любой сохранённой WiFi сети
+// Try to connect to any saved WiFi network.
+// First try the last connected network (lastWifiIndex),
+// then iterate over the rest.
+// Попытаться подключиться к любой сохранённой WiFi сети.
+// Сначала попробовать последнюю подключённую сеть (lastWifiIndex),
+// затем перебрать остальные.
 bool tryConnectSaved() {
   uint8_t c = storageWifiCount();
+  if (c == 0) {
+    Serial.println("No saved WiFi networks");
+    return false;
+  }
+
+  // Disable persistence to avoid flash wear on every begin()
+  // Отключить сохранение в flash при каждом begin()
+  WiFi.persistent(false);
+
+  // Build order: last connected first, then the rest
+  // Построить порядок: последняя подключённая первой, затем остальные
+  uint8_t order[MAX_WIFI_NETWORKS];
+  uint8_t n = 0;
+
+  uint8_t lw = storageGetLastWifi();
+  if (lw < c) {
+    order[n++] = lw;
+  }
   for (uint8_t i = 0; i < c; i++) {
+    if (i != lw) {
+      order[n++] = i;
+    }
+  }
+
+  for (uint8_t k = 0; k < n; k++) {
+    uint8_t i = order[k];
     WifiCred w = storageGetWifi(i);
     if (w.ssid.length() == 0) continue;
-    Serial.print("Trying WiFi: ");
+
+    Serial.print("Trying WiFi [");
+    Serial.print(i);
+    Serial.print("]: ");
     Serial.println(w.ssid);
+
+    // Explicit STA mode, disconnect old state
+    // Явный режим STA, сброс старого состояния
+    WiFi.disconnect(true);
     WiFi.mode(WIFI_STA);
+    WiFi.setAutoReconnect(true);
     WiFi.begin(w.ssid.c_str(), w.password.c_str());
+
+    // Wait up to 30 seconds (60 * 500 ms)
+    // Ждать до 30 секунд (60 * 500 мс)
     int attempts = 0;
-    while (WiFi.status() != WL_CONNECTED && attempts < 20) {
+    while (WiFi.status() != WL_CONNECTED && attempts < 60) {
       delay(500);
       Serial.print(".");
       attempts++;
     }
+
     if (WiFi.status() == WL_CONNECTED) {
       Serial.println("\nConnected! DHCP IP: " + WiFi.localIP().toString());
+
+      // Save last connected WiFi index
+      // Сохранить индекс последней подключённой WiFi сети
+      if (lastWifiIndex != i) {
+        lastWifiIndex = i;
+        storageSetLastWifi(i);
+      }
+
       tryStaticIp();
       return true;
     }
+
+    Serial.println("\nFailed to connect");
   }
-  Serial.println("\nNo saved WiFi connected");
+
+  Serial.println("No saved WiFi connected");
   return false;
 }
 

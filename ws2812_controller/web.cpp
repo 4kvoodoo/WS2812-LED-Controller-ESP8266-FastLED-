@@ -280,6 +280,9 @@ String getWifiPageHTML() {
     li{background:#333;margin:4px 0;padding:8px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;}
     .del{background:#c33;padding:4px 10px;border-radius:4px;cursor:pointer;}
     a{color:#0af;display:block;margin-top:20px;}
+    .passrow{display:flex;gap:6px;align-items:center;}
+    .passrow input{flex:1;}
+    .eye{background:#333;color:#0af;padding:10px 14px;border-radius:6px;cursor:pointer;font-size:16px;}
   </style>
 </head>
 <body>
@@ -289,7 +292,10 @@ String getWifiPageHTML() {
 
     <h3 data-en='Add network' data-ru='Добавить сеть'>Add network</h3>
     <input type='text' id='ssid' placeholder='SSID'>
-    <input type='password' id='pass' placeholder='Password'>
+    <div class='passrow'>
+      <input type='password' id='pass' placeholder='Password'>
+      <button class='eye' type='button' onclick='togglePass()'>👁</button>
+    </div>
     <button onclick='add()' data-en='Add' data-ru='Добавить'>Add</button>
 
     <p><a href='#' onclick='scan()' data-en='Scan' data-ru='Сканировать'>Scan</a></p>
@@ -313,6 +319,12 @@ String getWifiPageHTML() {
           el.textContent = LANG === 1 ? el.getAttribute('data-ru') : el.getAttribute('data-en');
         }
       });
+    }
+
+    function togglePass(){
+      let p = document.getElementById('pass');
+      if (p.type === 'password') p.type = 'text';
+      else p.type = 'password';
     }
 
     function removeNet(i){

@@ -1,3 +1,5 @@
+#include <Arduino.h>
+#include <pgmspace.h>
 #include "wifi_setup.h"
 #include "globals.h"
 #include "storage.h"
@@ -28,6 +30,9 @@ static const char SETUP_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     ul{list-style:none;padding:0;}
     li{background:#333;margin:4px 0;padding:8px;border-radius:6px;cursor:pointer;}
     .top{position:fixed;top:12px;left:12px;font-size:28px;color:#0af;text-decoration:none;}
+    .passrow{display:flex;gap:6px;align-items:center;}
+    .passrow input{flex:1;}
+    .eye{background:#333;color:#0af;padding:10px 14px;border-radius:6px;cursor:pointer;font-size:16px;width:auto;}
   </style>
 </head>
 <body>
@@ -38,7 +43,10 @@ static const char SETUP_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     <label>SSID:</label>
     <input type='text' id='ssid' placeholder='Network name'>
     <label data-en='Password:' data-ru='Пароль:'>Password:</label>
-    <input type='password' id='pass' placeholder='Password'>
+    <div class='passrow'>
+      <input type='password' id='pass' placeholder='Password'>
+      <button class='eye' type='button' onclick='togglePass()'>👁</button>
+    </div>
     <button onclick='save()' data-en='Save and reboot' data-ru='Сохранить и перезагрузить'>Save and reboot</button>
     <p><a href='#' onclick='scan()' data-en='Scan networks' data-ru='Сканировать сети'>Scan networks</a></p>
     <ul id='nets'></ul>
@@ -50,6 +58,11 @@ static const char SETUP_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
       document.querySelectorAll('[data-en]').forEach(el => {
         el.textContent = LANG === 1 ? el.getAttribute('data-ru') : el.getAttribute('data-en');
       });
+    }
+    function togglePass(){
+      let p = document.getElementById('pass');
+      if (p.type === 'password') p.type = 'text';
+      else p.type = 'password';
     }
     function save(){
       let s = document.getElementById('ssid').value;

@@ -27,6 +27,7 @@
 #define OFF_NUMLEDS_HI 625
 #define OFF_STATIC_IP  626
 #define OFF_PAL_BRIGHT 627
+#define OFF_LAST_WIFI  628
 
 void storageBegin() {
   EEPROM.begin(EEPROM_SIZE);
@@ -82,6 +83,14 @@ void storageLoad() {
 
   uint8_t pb = EEPROM.read(OFF_PAL_BRIGHT);
   if (pb > 0) paletteBrightness = pb;
+
+  // Read last connected WiFi index
+  // Прочитать индекс последней подключённой WiFi сети
+  uint8_t lw = EEPROM.read(OFF_LAST_WIFI);
+  uint8_t wc = EEPROM.read(OFF_WIFI_COUNT);
+  if (wc > MAX_WIFI_NETWORKS) wc = MAX_WIFI_NETWORKS;
+  if (lw < wc) lastWifiIndex = lw;
+  else lastWifiIndex = 0;
 
   if (currentEffect >= NUM_EFFECTS) currentEffect = 0;
   if (paletteIndex >= 7) paletteIndex = 0;
@@ -200,6 +209,16 @@ bool storageRemoveWifi(uint8_t i) {
   int last = OFF_WIFI_BASE + (c - 1) * WIFI_ENTRY_SIZE;
   for (int j = 0; j < WIFI_ENTRY_SIZE; j++) EEPROM.write(last + j, 0);
   EEPROM.write(OFF_WIFI_COUNT, c - 1);
+
+  // Adjust lastWifiIndex if removed network was the last used one
+  // Скорректировать lastWifiIndex, если удалена последняя использованная сеть
+  uint8_t lw = EEPROM.read(OFF_LAST_WIFI);
+  if (i < lw) {
+    EEPROM.write(OFF_LAST_WIFI, lw - 1);
+  } else if (i == lw) {
+    EEPROM.write(OFF_LAST_WIFI, 0);
+  }
+
   EEPROM.commit();
   return true;
 }
@@ -209,6 +228,25 @@ void storageClearWifi() {
     EEPROM.write(OFF_WIFI_BASE + i, 0);
   }
   EEPROM.write(OFF_WIFI_COUNT, 0);
+  EEPROM.write(OFF_LAST_WIFI, 0);
+  EEPROM.commit();
+}
+
+// Get last connected WiFi index
+// Получить индекс последней подключённой WiFi сети
+uint8_t storageGetLastWifi() {
+  uint32_t magic = 0;
+  EEPROM.get(OFF_MAGIC, magic);
+  if (magic != EEPROM_MAGIC) return 0;
+  return EEPROM.read(OFF_LAST_WIFI);
+}
+
+// Set last connected WiFi index (saved immediately)
+// Установить индекс последней подключённой WiFi сети (сохраняется сразу)
+void storageSetLastWifi(uint8_t i) {
+  EEPROM.write(OFF_LAST_WIFI, i);
+  uint32_t magic = EEPROM_MAGIC;
+  EEPROM.put(OFF_MAGIC, magic);
   EEPROM.commit();
 }
 

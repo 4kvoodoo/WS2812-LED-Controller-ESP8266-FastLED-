@@ -50,6 +50,10 @@ bool langDirty = false;
 // Последний октет статичного IP (по умолчанию 125)
 uint8_t staticIpLastOctet = STATIC_IP_DEFAULT_OCTET;
 
+// Index of last successfully connected WiFi network
+// Индекс последней успешно подключённой WiFi сети
+uint8_t lastWifiIndex = 0;
+
 // Palettes
 // Палитры
 CRGBPalette16 currentPalette;
